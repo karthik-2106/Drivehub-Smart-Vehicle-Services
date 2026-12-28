@@ -302,6 +302,4 @@ DriveHub is an academic MVP with one service bay per vendor, manual refund revie
 
 For a proposed change, describe the use case and reproduction steps, keep migrations additive and include a focused regression test. Never attach secrets, inbox contents or private logs.
 
-**Original author and contact** · [Kamal-Raj-A on GitHub](https://github.com/Kamal-Raj-A) · [LinkedIn](https://www.linkedin.com/in/kamal-raj-a-2a5054290/) · [Original project issues](https://github.com/Kamal-Raj-A/DriveHub/issues)
-
-**Repository maintainer** · [karthik-2106](https://github.com/karthik-2106) · [Issues for this repository](https://github.com/karthik-2106/Drivehub-Smart-Vehicle-Services/issues)
+**Original author and contact** · [karthik-2106](https://github.com/karthik-2106) · [LinkedIn](https://www.linkedin.com/in/karthikeyanm2106/) · [Original project issues](https://github.com/karthik-2106/Drivehub-Smart-Vehicle-Services)
