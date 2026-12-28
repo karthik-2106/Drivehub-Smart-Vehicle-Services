@@ -2,8 +2,6 @@
 
 DriveHub is a multi-vendor marketplace for car rentals, workshop appointments and repair quotes. A React frontend and a Spring Boot modular monolith coordinate inventory, payments and approvals across independent businesses.
 
-> **Academic project repository:** This authorized distribution is maintained under [karthik-2106](https://github.com/karthik-2106), based on [Kamal-Raj-A/DriveHub](https://github.com/Kamal-Raj-A/DriveHub) at [source revision a482a60](https://github.com/Kamal-Raj-A/DriveHub/commit/a482a607820677bfc0e929685ae85ccb2265a781). Original authorship, historical test evidence and the existing Azure demonstration are credited to the upstream project. This repository provides its own local setup and CI status.
-
 [![Live Demo on Azure](https://img.shields.io/badge/Live_Demo-Open_DriveHub-1262cc?style=for-the-badge)](https://drivehub-kamalraj.indiasouthcentral.cloudapp.azure.com) **[Explore Cars](https://drivehub-kamalraj.indiasouthcentral.cloudapp.azure.com/cars)**
 
 [Hosted demo](#hosted-demo) · [Run locally](#docker-quick-start) · [Preview](#application-preview) · [Architecture](#architecture) · [Test results](#verification) · [Documentation](#documentation)
