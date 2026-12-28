@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: drivehub
+  config:
+    import: "optional:file:../.env[.properties],optional:file:./.env[.properties]"
+  datasource:
+    url: "${JDBC_URL:jdbc:mysql://127.0.0.1:${MYSQL_PORT:3306}/${MYSQL_DATABASE:drivehub}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}"
+    hikari:
+      connection-init-sql: SET SESSION innodb_lock_wait_timeout=${INVENTORY_LOCK_WAIT_SECONDS:3}
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD}
+      timeout: 2s
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+management:
+  health.mail.enabled: false # Delivery runs after commit and is independent of inventory readiness.
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+drivehub:
+  payments:
+    razorpay:
+      enabled: ${RAZORPAY_ENABLED:false}
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+
+spring.jackson.deserialization.fail-on-unknown-properties: true
+
+# Vendor JDBC diagnostics can include the submitted email in duplicate-key messages.
+# The API handler retains the request ID and exception type for unexpected failures.
+logging.level.org.hibernate.orm.jdbc.error: "OFF"

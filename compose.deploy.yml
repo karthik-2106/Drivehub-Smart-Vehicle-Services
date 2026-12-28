@@ -1,0 +1,88 @@
+name: drivehub-deploy
+x-runtime: &runtime
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+services:
+  mysql:
+    <<: *runtime
+    build: {context: ./infra, target: database}
+    networks: [data]
+    environment:
+      MYSQL_DATABASE: drivehub
+      MYSQL_USER: drivehub
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?required}
+    volumes: [mysql-data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -h 127.0.0.1 -u drivehub drivehub -Nse 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  redis:
+    <<: *runtime
+    build: {context: ./infra, target: cache}
+    networks: [data]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+    user: redis
+    command: ["sh", "-ec", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      retries: 20
+  backend:
+    <<: *runtime
+    build: ./backend
+    networks: [data, app]
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      DEV_ADMIN_ENABLED: "false"
+      SPRINGDOC_API_DOCS_ENABLED: "false"
+      SPRINGDOC_SWAGGER_UI_ENABLED: "false"
+      JDBC_URL: "jdbc:mysql://mysql:3306/drivehub?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&sslMode=REQUIRED"
+      MYSQL_USER: drivehub
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?required}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?required}
+      JWT_SIGNING_SECRET: ${JWT_SIGNING_SECRET:?required}
+      MAIL_MODE: "${MAIL_MODE:-MAILPIT}"
+      MAIL_HOST: "${MAIL_HOST:-${SMTP_HOST:-}}"
+      MAIL_PORT: "${MAIL_PORT:-${SMTP_PORT:-}}"
+      MAIL_USERNAME: "${MAIL_USERNAME:-${SMTP_USERNAME:-}}"
+      MAIL_PASSWORD: "${MAIL_PASSWORD:-${SMTP_PASSWORD:-}}"
+      MAIL_FROM: "${MAIL_FROM:-}"
+      MAIL_FROM_NAME: "${MAIL_FROM_NAME:-DriveHub}"
+      MAIL_ALLOWED_RECIPIENT: "${MAIL_ALLOWED_RECIPIENT:-}"
+      MAIL_SMTP_AUTH: "${MAIL_SMTP_AUTH:-${SMTP_AUTH:-true}}"
+      MAIL_STARTTLS_ENABLE: "${MAIL_STARTTLS_ENABLE:-${SMTP_TLS:-true}}"
+      MAIL_STARTTLS_REQUIRED: "${MAIL_STARTTLS_REQUIRED:-${SMTP_TLS:-true}}"
+      FRONTEND_URL: "${FRONTEND_URL:-http://127.0.0.1:${WEB_PORT:-8090}}"
+      OTP_MINUTES: "${OTP_MINUTES:-10}"
+      RESET_MINUTES: "${RESET_MINUTES:-15}"
+      SUPPORT_EMAIL: "${SUPPORT_EMAIL:-kamalraj3106@gmail.com}"
+      RAZORPAY_ENABLED: ${RAZORPAY_ENABLED:-false}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+  web:
+    <<: *runtime
+    build: ./frontend
+    networks: [app]
+    depends_on:
+      backend: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8090}:8080"
+networks:
+  app: {}
+  data:
+    internal: true
+volumes:
+  mysql-data: {}
+  redis-data: {}
